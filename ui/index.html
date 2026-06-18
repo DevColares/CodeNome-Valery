@@ -5,18 +5,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Valery — Comparador de Planilhas</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8B87A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body class="theme-dark">
-    <div class="layout-principal">
+    <div class="layout-principal" id="appLayout">
         <main class="area-conteudo">
 
             <!-- HEADER -->
             <div class="header-conteudo">
-                <div class="header-textos">
-                    <h1>Valery — Comparador de Planilhas</h1>
-                    <p>Cruze duas planilhas por código e encontre correspondências.</p>
+                <div class="header-identidade">
+                    <div class="logo-geometrico">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="header-textos">
+                        <h1>Valery — Comparador de Planilhas</h1>
+                        <p>Cruze duas planilhas por código e encontre correspondências.</p>
+                    </div>
                 </div>
                 <div class="header-acoes">
                     <button class="btn-icone" onclick="toggleTheme()" title="Alternar Tema">&#xE706;</button>
@@ -32,14 +42,15 @@
                         <span class="badge">A</span>
                         <span class="titulo">Planilha Principal</span>
                     </div>
-                    
+
                     <div class="drop-zone" id="dropZoneA" onclick="document.getElementById('fileInputA').click()">
                         <div class="drop-zone-conteudo">
                             <span class="icone">&#xE8E5;</span>
                             <span class="texto-principal">Arraste a Planilha A aqui</span>
                             <span class="texto-secundario">ou clique para procurar no Windows</span>
                         </div>
-                        <input type="file" id="fileInputA" class="input-file-oculto" accept=".xlsx,.csv" onchange="lidarComSelecaoArquivo('A', this.files)">
+                        <input type="file" id="fileInputA" class="input-file-oculto" accept=".xlsx,.csv"
+                            onchange="lidarComSelecaoArquivo('A', this.files)">
                     </div>
 
                     <div class="arquivo-info" id="infoA">
@@ -48,12 +59,16 @@
                     </div>
                     <div class="selecao-colunas" id="colunasA">
                         <div class="campo-col">
-                            <label>Coluna Código (chave)</label>
-                            <select id="selectCodA"><option value="">— selecione —</option></select>
+                            <label>Selecione uma Coluna (chave)</label>
+                            <select id="selectCodA">
+                                <option value="">— selecione —</option>
+                            </select>
                         </div>
                         <div class="campo-col">
-                            <label>Coluna Nome (confirmação)</label>
-                            <select id="selectNomeA"><option value="">— opcional —</option></select>
+                            <label>Selecione uma Coluna (confirmação)</label>
+                            <select id="selectNomeA">
+                                <option value="">— opcional —</option>
+                            </select>
                         </div>
                     </div>
                 </div>
@@ -71,7 +86,8 @@
                             <span class="texto-principal">Arraste a Planilha B aqui</span>
                             <span class="texto-secundario">ou clique para procurar no Windows</span>
                         </div>
-                        <input type="file" id="fileInputB" class="input-file-oculto" accept=".xlsx,.csv" onchange="lidarComSelecaoArquivo('B', this.files)">
+                        <input type="file" id="fileInputB" class="input-file-oculto" accept=".xlsx,.csv"
+                            onchange="lidarComSelecaoArquivo('B', this.files)">
                     </div>
 
                     <div class="arquivo-info" id="infoB">
@@ -80,12 +96,16 @@
                     </div>
                     <div class="selecao-colunas" id="colunasB">
                         <div class="campo-col">
-                            <label>Coluna Código (chave)</label>
-                            <select id="selectCodB"><option value="">— selecione —</option></select>
+                            <label>Selecione uma Coluna (chave)</label>
+                            <select id="selectCodB">
+                                <option value="">— selecione —</option>
+                            </select>
                         </div>
                         <div class="campo-col">
-                            <label>Coluna Nome (confirmação)</label>
-                            <select id="selectNomeB"><option value="">— opcional —</option></select>
+                            <label>Selecione uma Coluna (confirmação)</label>
+                            <select id="selectNomeB">
+                                <option value="">— opcional —</option>
+                            </select>
                         </div>
                     </div>
                 </div>
@@ -113,50 +133,40 @@
                 </div>
             </div>
 
-            <!-- RESULTADOS -->
+            <!-- RESULTADOS (APENAS EXPORTAR) -->
             <div class="resultados-container" id="resultadosContainer">
-                <div class="resultados-toolbar">
-                    <div class="filtro-tabs">
-                        <button class="filtro-tab ativo" data-filtro="todos" onclick="mudarFiltro('todos', this)">Todos</button>
-                        <button class="filtro-tab" data-filtro="match_nome" onclick="mudarFiltro('match_nome', this)">Match Exato</button>
-                        <button class="filtro-tab" data-filtro="divergente" onclick="mudarFiltro('divergente', this)">Nome Diferente</button>
-                    </div>
-                    <button class="btn-exportar" onclick="abrirExportacao()">
+                <div class="area-sucesso-exportar">
+                    <div class="icone-sucesso">&#xE73E;</div>
+                    <p>Processamento concluído com sucesso!</p>
+                    <button class="btn-exportar-final" onclick="abrirExportacao()">
                         <span class="icone">&#xE78C;</span>
-                        <span>Exportar</span>
+                        EXPORTAR RESULTADOS COMPLETOS
                     </button>
                 </div>
+            </div>
 
-                <div class="tabela-wrapper">
-                    <table class="tabela-resultados" id="tabelaResultados">
-                        <thead id="tabelaHead"></thead>
-                        <tbody id="tabelaBody"></tbody>
-                    </table>
+            <!-- LOGS (TERMINAL RETRÁTIL) -->
+            <div class="terminal-container" id="terminalWrapper">
+                <div class="terminal-header">
+                    <span class="terminal-titulo">TERMINAL DE PROCESSAMENTO</span>
+                    <button class="btn-terminal-toggle" onclick="toggleTerminal()" id="btnTerminalToggle">&#xE70D;</button>
                 </div>
-
-                <div class="paginacao" id="paginacao">
-                    <span class="paginacao-info" id="pagInfo">0 resultados</span>
-                    <div class="paginacao-controles">
-                        <button class="btn-pag" onclick="irPagina(1)" title="Primeira">&#xE892;</button>
-                        <button class="btn-pag" onclick="paginaAnterior()" title="Anterior">&#xE76B;</button>
-                        <span class="pag-numero" id="pagNumero">1 / 1</span>
-                        <button class="btn-pag" onclick="proximaPagina()" title="Próxima">&#xE76C;</button>
-                        <button class="btn-pag" onclick="irPagina(-1)" title="Última">&#xE893;</button>
+                <div class="caixa-logs" id="logBox">
+                    <div class="log-linha">
+                        <span class="log-ts">[00:00:00]</span>
+                        <span class="log-info">> AGUARDANDO INICIALIZAÇÃO...</span>
                     </div>
                 </div>
             </div>
 
-            <!-- LOGS -->
-            <div class="caixa-logs" id="logBox">
-                <div class="log-linha">
-                    <span class="log-ts">[00:00:00]</span>
-                    <span class="log-info">Aguardando seleção de planilhas...</span>
+            <!-- FOOTER COM ANIMAÇÃO PACMAN -->
+            <footer class="assinatura-pacman-wrapper">
+                <div class="pacman-container">
+                    <div class="pacman">
+                        <div class="pacman_mouth"></div>
+                    </div>
+                    <span class="assinatura-texto">Desenvolvido por Andelison Colares VD Japiim</span>
                 </div>
-            </div>
-
-            <!-- FOOTER -->
-            <footer class="assinatura">
-                Desenvolvido por Andelison Colares VD Japiim
             </footer>
 
         </main>

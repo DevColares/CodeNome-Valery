@@ -1,7 +1,17 @@
 import webview
 import os
+import sys
 import threading
 from motor_planilha import MotorPlanilha
+
+
+def resource_path(relative_path):
+    """ Obtém o caminho absoluto para o recurso, funciona para dev e para PyInstaller """
+    try:
+        base_path = sys._MEIPASS
+    except Exception:
+        base_path = os.path.dirname(os.path.abspath(__file__))
+    return os.path.join(base_path, relative_path)
 
 
 class Api:
@@ -59,15 +69,17 @@ class Api:
     def carregar_planilha(self, lado, caminho):
         """Carrega uma planilha a partir de um caminho local."""
         try:
+            print(f"[INFO] Carregando Planilha {lado}: {caminho}")
             info = self._motor.carregar_planilha(lado, caminho)
             return {"sucesso": True, "dados": info}
         except Exception as e:
+            print(f"[ERRO] Falha ao carregar planilha: {e}")
             return {"sucesso": False, "erro": str(e)}
 
     def carregar_planilha_bytes(self, lado, dados_lista, nome_arquivo):
         """Carrega uma planilha a partir de uma lista de bytes (enviada pelo JS)."""
         try:
-            # Converte lista de inteiros (JS) para bytes Python
+            print(f"[INFO] Recebendo arquivo via navegador: {nome_arquivo}")
             dados_bytes = bytes(dados_lista)
             info = self._motor.carregar_planilha(lado, dados_bytes, nome_arquivo)
             return {"sucesso": True, "dados": info}
@@ -97,15 +109,27 @@ class Api:
         """Roda o cruzamento em background."""
         self._logs.clear()
         self._is_done = False
+        
+        # Log inicial para o terminal visual
+        self._logs.append({"tipo": "info", "msg": "INICIANDO PROCESSO DE CRUZAMENTO NO MOTOR PANDAS..."})
+        
+        print("\n" + "="*40)
+        print("INICIANDO PROCESSO DE CRUZAMENTO")
+        print("="*40)
+        
         threading.Thread(
             target=self._run_cruzamento, args=(config,), daemon=True
         ).start()
 
     def _run_cruzamento(self, config):
         def on_log(tipo, msg):
+            print(f"[{tipo.upper()}] {msg}")
             self._logs.append({"tipo": tipo, "msg": msg})
 
         def on_done(sucesso, msg):
+            status = "SUCESSO" if sucesso else "FALHA"
+            print(f"\n[{status}] {msg}")
+            print("="*40 + "\n")
             self._done_success = sucesso
             self._done_msg = msg
             self._is_done = True
@@ -134,19 +158,22 @@ class Api:
     def exportar(self, caminho_destino, formato, filtro):
         """Exporta os resultados para arquivo."""
         try:
+            print(f"[INFO] Exportando resultados ({filtro}) para: {caminho_destino}")
             caminho = self._motor.exportar(caminho_destino, formato, filtro)
+            print(f"[OK] Exportação concluída: {caminho}")
             return {"sucesso": True, "caminho": caminho}
         except Exception as e:
+            print(f"[ERRO] Falha na exportação: {e}")
             return {"sucesso": False, "erro": str(e)}
 
 
 if __name__ == "__main__":
     api = Api()
 
-    html_path = os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), "ui", "index.html"
-    )
+    html_path = resource_path(os.path.join("ui", "index.html"))
 
+    print("Iniciando Valery UI...")
+    
     window = webview.create_window(
         "Valery — Comparador de Planilhas",
         url=html_path,
